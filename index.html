@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SM Pedometer Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0078d4">
+    <style>
+        :root {
+            --win-yellow: #ffb900; --win-blue: #0078d4; --bg: #f3f3f3; 
+            --card: #ffffff; --text: #1b1b1b; --border: rgba(0,0,0,0.1);
+        }
+        [data-theme='dark'] {
+            --bg: #1a1a1a; --card: #2d2d2d; --text: #ffffff; --border: rgba(255,255,255,0.1);
+        }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; padding-bottom: 90px; }
+        
+        .header-main { padding: 15px 20px; text-align: center; background: var(--card); border-bottom: 4px solid var(--win-yellow); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .header-main h1 { margin: 0; font-size: 28px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .header-main h1 span { color: var(--win-yellow); }
+        .slogan { font-size: 18px; font-weight: 700; color: var(--win-blue); margin-top: 4px; display: block; }
+
+        .page { padding: 20px; }
+        .hidden { display: none !important; }
+
+        .circle-box {
+            width: 195px; height: 195px; border-radius: 50%;
+            border: 10px solid var(--win-yellow); margin: 10px auto;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: var(--card); box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .circle-box h2 { font-size: 42px; margin: 0; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .card { background: var(--card); padding: 15px; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+        .card b { display: block; font-size: 20px; }
+
+        .report-card { background: var(--card); padding: 15px; border-radius: 15px; border: 1px solid var(--border); margin-bottom: 15px; }
+        .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .m-item { background: var(--bg); padding: 12px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+        .m-item b { display: block; font-size: 18px; color: var(--win-blue); }
+        
+        .hourly-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .hour-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        label { font-size: 11px; font-weight: bold; color: var(--win-blue); margin-bottom: 4px; display: block; }
+        input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); box-sizing: border-box; font-size: 13px; }
+        
+        .navbar { position: fixed; bottom: 0; width: 100%; height: 75px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 1000; }
+        .nav-item { background: none; border: none; color: #888; flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 11px; cursor: pointer; }
+        .nav-item.active { color: var(--win-blue); font-weight: bold; border-top: 3px solid var(--win-blue); }
+        
+        .btn-action { width: 100%; padding: 15px; border-radius: 30px; border: none; background: #008272; color: white; font-weight: bold; margin-top: 15px; cursor: pointer; }
+        .btn-yellow { background: var(--win-yellow); color: #1b1b1b; }
+
+        /* About Page styling with improvements */
+        .about-info p { margin: 2px 0; padding: 0; line-height: 1.4; }
+        .dev-badge { 
+            background-color: rgba(0, 120, 212, 0.1); 
+            color: var(--win-blue); 
+            padding: 4px 12px; 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: 700; 
+            display: inline-block; 
+            text-transform: uppercase; 
+            border: 1px solid rgba(0, 120, 212, 0.2);
+            margin-bottom: 5px;
+        }
+        .name-text { font-size: 24px; font-weight: 800; color: var(--win-blue); }
+        .univ-text { font-size: 15px; font-weight: 600; color: #555; }
+        .contact-text { font-size: 14px; color: var(--win-blue); font-weight: bold; }
+        .copyright { font-size: 11px; color: #777; margin-top: 25px; border-top: 1px solid var(--border); padding-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <header class="header-main">
+        <h1>SM <span>PEDOMETER PRO</span></h1>
+        <span class="slogan">Step Towards Health</span>
+    </header>
+
+    <div id="page-home" class="page">
+        <div class="circle-box">
+            <span style="font-size:12px; color:#777; font-weight:bold;">STEPS</span>
+            <h2 id="steps">0</h2>
+            <span id="goalText" style="color:var(--win-yellow); font-weight:bold; font-size:12px">Goal: 10,000</span>
+        </div>
+        <div class="grid">
+            <div class="card"><b id="km">0.00</b><span>Km</span></div>
+            <div class="card"><b id="cal">0</b><span>Kcal</span></div>
+            <div class="card"><b id="speed">0.0</b><span>Km/h</span></div>
+            <div class="card"><b id="time">0</b><span>Min</span></div>
+        </div>
+    </div>
+
+    <div id="page-report" class="page hidden">
+        <div class="report-card">
+            <h3 style="margin:0; color:var(--win-blue)">📅 Date Wise History</h3>
+            <div class="settings-grid" style="margin-top:10px;">
+                <div><label>From:</label><input type="date"></div>
+                <div><label>To:</label><input type="date"></div>
+            </div>
+            <button class="btn-action" style="background:var(--win-blue)">Search History</button>
+        </div>
+        
+        <div class="report-card">
+            <h3 style="margin:0; color:var(--win-yellow)">📊 Weekly Summary</h3>
+            <div class="m-grid">
+                <div class="m-item"><b>0</b><span>Steps</span></div>
+                <div class="m-item"><b>0</b><span>Kcal</span></div>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <h3 style="margin:0; color:var(--win-blue)">🗓️ Monthly Summary</h3>
+            <div class="m-grid">
+                <div class="m-item"><b>0</b><span>Steps</span></div>
+                <div class="m-item"><b>0</b><span>Kcal</span></div>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <h3 style="margin:0">🕒 Hourly Steps</h3>
+            <div class="hourly-container" id="hourly-list"></div>
+        </div>
+    </div>
+
+    <div id="page-settings" class="page hidden">
+        <div class="report-card">
+            <h3 style="margin:0 0 15px; color:var(--win-blue)">⚙️ Configuration</h3>
+            <div class="settings-grid">
+                <div><label>Weight (kg):</label><input type="number" id="userWeight" value="70"></div>
+                <div><label>Height (cm):</label><input type="number" id="userHeight" value="170"></div>
+                <div><label>Daily Goal:</label><input type="number" id="userGoal" value="10000"></div>
+                <div><label>Step Length (m):</label><input type="number" id="userStepLen" value="0.7"></div>
+                <div>
+                    <label>Sensitivity:</label>
+                    <select id="sens-select">
+                        <option value="2.0">2.0 (High)</option>
+                        <option value="2.5">2.5</option>
+                        <option value="2.8">2.8</option>
+                        <option value="3.0" selected>3.0 (Std)</option>
+                        <option value="3.2">3.2</option>
+                        <option value="3.5">3.5</option>
+                        <option value="4.0">4.0 (Low)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Start Week On:</label>
+                    <select><option>Monday</option><option>Saturday</option></select>
+                </div>
+            </div>
+            <button class="btn-action" onclick="addManualSteps()">Add Steps Manually</button>
+            <button class="btn-action btn-yellow" onclick="toggleTheme()">Toggle Display Mode</button>
+        </div>
+    </div>
+
+    <div id="page-about" class="page hidden">
+        <div class="card about-info" style="padding: 25px 15px;">
+            <div style="font-size: 50px; margin-bottom: 5px;">👨‍🏫</div>
+            <div class="dev-badge">App Developer</div>
+            <p class="name-text">Dr. Sajid Mahmood</p>
+            <p class="univ-text">Hazara University Mansehra</p>
+            <p class="contact-text" style="margin-top: 10px;">WhatsApp: 03009080730</p>
+            <p style="font-size: 13px; color: #555;">Email: sajidzbi@gmail.com</p>
+            
+            <div class="copyright">
+                © 2024 SM Pedometer Pro. All Rights Reserved.
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <button class="nav-item active" onclick="nav('home', this)"><i>🏠</i>Home</button>
+        <button class="nav-item" onclick="nav('report', this)"><i>📊</i>Report</button>
+        <button class="nav-item" onclick="nav('settings', this)"><i>⚙️</i>Settings</button>
+        <button class="nav-item" onclick="nav('about', this)"><i>👤</i>About</button>
+    </nav>
+
+    <script>
+        let currentSteps = 0;
+        function nav(id, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page-' + id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(id === 'report') renderHourly();
+        }
+        function addManualSteps() {
+            let val = prompt("Enter steps to add:", "500");
+            if(val) { currentSteps += parseInt(val); updateUI(); }
+        }
+        function updateUI() {
+            document.getElementById('steps').innerText = currentSteps.toLocaleString();
+            let km = (currentSteps * 0.0007).toFixed(2);
+            document.getElementById('km').innerText = km;
+            document.getElementById('cal').innerText = (currentSteps * 0.04).toFixed(0);
+        }
+        function renderHourly() {
+            const list = document.getElementById('hourly-list');
+            list.innerHTML = "";
+            let leftSide = '<div>', rightSide = '<div>';
+            for(let i=1; i<=24; i++) {
+                let row = `<div class="hour-row"><span>${i}:00</span> <b>0</b></div>`;
+                if(i <= 12) leftSide += row; else rightSide += row;
+            }
+            list.innerHTML = leftSide + '</div>' + rightSide + '</div>';
+        }
+        function toggleTheme() {
+            let mode = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', mode);
+        }
+
+        // --- PWA: Service Worker Registration ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker Registered'))
+                    .catch(err => console.log('Registration Failed', err));
+            });
+        }
+
+        window.onload = () => { updateUI(); };
+    </script>
+</body>
+</html>
